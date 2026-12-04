@@ -1,0 +1,132 @@
+# Delta-Hedging Simulation & Model Risk Analysis (BSM vs. Merton Jump-Diffusion)
+ 
+> *A quantitative simulation engine evaluating discrete Black-Scholes-Merton (BSM) delta-hedging performance, and tail-risk degradation under discontinuous jump-diffusion regimes.*
+
+---
+
+## 📋 Table of Contents
+1. [Project Overview & Objectives](#1-project-overview--objectives)
+2. [Mathematical Framework](#2-mathematical-framework)
+3. [Simulation Architecture & Parameters](#3-simulation-architecture--parameters)
+4. [Empirical Results & Analysis](#4-empirical-results--analysis)
+   - [4.1 Baseline Pricing & Seed Stability (GBM)](#41-baseline-pricing--seed-stability-gbm)
+   - [4.2 Rebalancing Frequency Sensitivity](#42-rebalancing-frequency-sensitivity)
+   - [4.3 Model Misspecification: GBM vs. Merton Jump-Diffusion](#43-model-misspecification-gbm-vs-merton-jump-diffusion)
+5. [Key Takeaways & Risk Management Implications](#5-key-takeaways--risk-management-implications)
+6. [Repository Structure & Usage](#6-repository-structure--usage)
+7. [Future Extensions](#7-future-extensions)
+
+---
+
+## 1. Project Overview & Objectives
+* **Primary Objective:** *Testing the robustness of continuous-time BSM delta-hedging assumptions in discrete time and under jump risk.*
+* **Key Questions Investigated:**
+  1. How sensitive is discrete hedging P&L to Monte Carlo seed selection and rebalancing intervals?
+  2. What happens to the hedging P&L distribution (skewness, kurtosis, VaR, CVaR) when the true underlying asset follows a Merton Jump-Diffusion process while the trader hedges using standard BSM delta?
+  3. *[Add any additional research questions here]*
+
+---
+
+## 2. Mathematical Framework
+
+### Underlying Asset Dynamics
+* **Geometric Brownian Motion (GBM):**
+  $$dS_t = \mu S_t \, dt + \sigma S_t \, dW_t$$
+* **Merton Jump-Diffusion (MJD):**
+  $$\frac{dS_t}{S_{t^-}} = (\mu - \lambda \kappa) \, dt + \sigma \, dW_t + (J - 1) \, dN_t$$
+  where $N_t \sim \text{Poisson}(\lambda t)$, $\ln J \sim \mathcal{N}(\mu_J, \delta^2)$, and $\kappa = \mathbb{E}[J - 1] = e^{\mu_J + \frac{1}{2}\delta^2} - 1$.
+
+### Hedging Strategy
+* **Target Instrument:** European Call Option ($S_0 = 100$, $K = 100$, $T = 1.0$, $r = 5\%$, $\sigma = 20\%$).
+* **Delta-Neutral Portfolio:** At each rebalancing timestamp $t_i$, the portfolio holds $\Delta_{t_i} = \Phi(d_1)$ shares of the underlying asset and finances the position via a risk-free money market account.
+
+> **[Interpretation / Methodology Note]:**  
+> *[Add your commentary here on why BSM delta fails to neutralize higher-order moments (Gamma, Vanna, Volga) and jump discontinuities.]*
+
+---
+
+## 3. Simulation Architecture & Parameters
+
+| Parameter | Baseline (GBM) | Model Risk Comparison (GBM vs. MJD) | Description |
+| :--- | :---: | :---: | :--- |
+| **Initial Spot ($S_0$) / Strike ($K$)** | $100 / 100$ | $100 / 100$ | At-the-money European Call |
+| **Risk-Free Rate ($r$)** | $5.0\%$ | $5.0\%$ | Continuous compounding rate |
+| **Diffusion Volatility ($\sigma$)** | $20.0\%$ | $20.0\%$ | Annualized volatility |
+| **Time Horizon ($T$)** | $1.0\text{ yr}$ | $1.0\text{ yr}$ | Option maturity |
+| **Monte Carlo Paths ($M$)** | $10,000$ | $5,000$ | Number of simulated price trajectories |
+| **Time Steps ($N$) & Rebalancing** | $1,008$ (every 21 steps) | $252$ (daily) | Discretization and hedge frequency |
+
+---
+
+## 4. Empirical Results & Analysis
+
+### 4.1 Baseline Pricing & Seed Stability (GBM)
+* **Theoretical BSM Call Price:** `$10.45`
+* **Seed Sensitivity Summary (8 Seeds):** Mean P&L spans from `-0.0155` to `+0.0146`, with P&L standard deviation tightly bounded between `0.96` and `0.99`.
+
+> **[Your Analysis — Seed Stability & Discretization Error]:**  
+> *[Interpret why the mean P&L converges to zero across seeds while standard deviation remains non-zero (~0.98). Discuss the residual gamma variance caused by discrete rebalancing.]*
+
+---
+
+### 4.2 Rebalancing Frequency Sensitivity
+* **Daily Rebalancing ($N=252$):** $\sigma_{\text{P\&L}} \approx 1.90$
+* **Sub-Daily / Higher-Granularity Grid ($N=1,008$, rebalanced every 21 steps):** $\sigma_{\text{P\&L}} \approx 0.98$
+
+> **[Your Analysis — Variance Reduction vs. Practical Constraints]:**  
+> *[Discuss the $\mathcal{O}(\sqrt{\Delta t})$ scaling of hedging error and the real-world trade-off between variance reduction and transaction costs/slippage.]*
+
+---
+
+### 4.3 Model Misspecification: GBM vs. Merton Jump-Diffusion
+The table below summarizes terminal hedging P&L metrics when hedging with a misspecified BSM model ($\sigma = 20\%$) across three true market regimes ($M = 5,000$, $N = 252$):
+
+| True Regime | Jump Parameters | Mean P&L | Std Dev | Skewness | Excess Kurtosis | VaR (95%) | CVaR (99%) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **GBM (Baseline)** | $\lambda = 0$ | `+0.039` | `1.90` | `-0.37` | `1.89` | `-3.07` | `-6.62` |
+| **Merton (Moderate)** | $\lambda=3, \mu_J=-0.02, \delta=0.05$ | `-0.773` | `2.31` | `-0.97` | `3.04` | `-4.89` | `-9.89` |
+| **Merton (Stress)** | $\lambda=5, \mu_J=-0.05, \delta=0.10$ | `-4.615` | `4.77` | `-1.51` | `3.53` | `-14.02` | `-24.77` |
+
+> **[Your Analysis — Tail Risk & Unhedgeable Jump Exposure]:**  
+> 1. **Negative Drift in Mean P&L:** *[Explain why short-gamma exposure combined with negative jumps ($\mu_J < 0$) creates a systematic negative P&L bleed (`-4.615` in the stress regime).]*  
+> 2. **Skewness & Leptokurtic Tails:** *[Interpret the shift in skewness (`-0.37` to `-1.51`) and excess kurtosis (`1.89` to `3.53`).]*  
+> 3. **Extreme Loss Amplification:** *[Analyze the ~3.7x jump in 99% CVaR (`-6.62` to `-24.77`) and what this implies for capital allocation and stress testing.]*
+
+---
+
+## 5. Key Takeaways & Risk Management Implications
+* **Takeaway 1 (Limitations of Local Hedging):** *[Summarize why delta-hedging alone is insufficient in jump-prone markets.]*
+* **Takeaway 2 (Static vs. Dynamic Hedging):** *[Discuss how adding OTM puts (gamma/crash protection) or pricing with an implied volatility markup mitigates jump risk.]*
+* **Takeaway 3 (Model Governance):** *[Add a concluding remark on VaR/CVaR underestimation under Gaussian assumptions.]*
+
+---
+
+## 6. Repository Structure & Usage
+```text
+├── notebooks/
+│   └── delta_hedging_bsm.ipynb    # Core simulation, diagnostics, and visualization
+├── src/                           # (Optional) Modular pricing & path generators
+├── results/                       # Saved P&L distributions and summary tables
+└── README.md
+```
+
+### Quickstart
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/bsm-delta-hedging.git
+cd bsm-delta-hedging
+
+# Install dependencies
+pip install numpy scipy pandas matplotlib jupyter
+
+# Launch notebook
+jupyter notebook
+```
+
+---
+
+## 7. Future Extensions
+- [ ] Incorporate proportional and fixed transaction costs (Leland / Whalley-Wilmott optimal hedging bands).
+- [ ] Evaluate implied volatility markup ($\sigma_{\text{hedge}} > \sigma_{\text{true}}$) as a buffer against jump risk.
+- [ ] Extend the hedge portfolio to include static OTM options for Vega/Gamma neutralization.
+- [ ] Benchmark against stochastic volatility dynamics (Heston model).
