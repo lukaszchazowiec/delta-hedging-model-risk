@@ -23,7 +23,8 @@
 * **Key Questions Investigated:**
   1. How sensitive is discrete hedging P&L to Monte Carlo seed selection and rebalancing intervals?
   2. What happens to the hedging P&L distribution (skewness, kurtosis, VaR, CVaR) when the true underlying asset follows a Merton Jump-Diffusion process while the trader hedges using standard BSM delta?
-  3. *[Add any additional research questions here]*
+  3. How volatility misspecification impacts P&L
+  4. How significant are transactional costs, especially at higher rebalance frequencies
 
 ---
 
@@ -41,7 +42,7 @@
 * **Delta-Neutral Portfolio:** At each rebalancing timestamp $t_i$, the portfolio holds $\Delta_{t_i} = \Phi(d_1)$ shares of the underlying asset and finances the position via a risk-free money market account.
 
 > **[Interpretation / Methodology Note]:**  
-> *[Add your commentary here on why BSM delta fails to neutralize higher-order moments (Gamma, Vanna, Volga) and jump discontinuities.]*
+> *BSM delta fails to neutralize higher-order Greeks-such as Gamma, Vanna, and Volga-as well as jump discontinuities, because delta hedging is strictly a first-order replication rule. It removes only linear exposure to infinitesimal spot moves ($\Delta \cdot \delta S$), leaving the hedged portfolio exposed to spot curvature, spot–volatility cross-sensitivities, volatility convexity, and non-local price gaps. Under discrete rebalancing, volatility misspecification, or jump regimes, replication errors can become biased and accumulate rather than averaging to zero.*
 
 ---
 
@@ -64,8 +65,8 @@
 * **Theoretical BSM Call Price:** `$10.45`
 * **Seed Sensitivity Summary (8 Seeds):** Mean P&L spans from `-0.0155` to `+0.0146`, with P&L standard deviation tightly bounded between `0.96` and `0.99`.
 
-> **[Your Analysis — Seed Stability & Discretization Error]:**  
-> *[Interpret why the mean P&L converges to zero across seeds while standard deviation remains non-zero (~0.98). Discuss the residual gamma variance caused by discrete rebalancing.]*
+> **Seed Stability & Discretization Error:**  
+> *Across all 8 seeds, the mean P&L stays tightly centered near zero (-0.0155 to +0.0146), showing that the BSM delta hedge is unbiased under a correctly specified GBM with no transaction costs-random over- and under-hedging errors cancel out on average. Meanwhile, the standard deviation remains stable around 0.96-0.99 because discrete rebalancing prevents delta from tracking spot curvature continuously, leaving residual Gamma noise on each path that only vanishes as $\Delta t \to 0$. The tight range across seeds confirms this spread is a structural discretization effect rather than seed noise.*
 
 ---
 
@@ -73,7 +74,7 @@
 * **Daily Rebalancing ($N=252$):** $\sigma_{\text{P\&L}} \approx 1.90$
 * **Sub-Daily / Higher-Granularity Grid ($N=1,008$, rebalanced every 21 steps):** $\sigma_{\text{P\&L}} \approx 0.98$
 
-> **[Your Analysis — Variance Reduction vs. Practical Constraints]:**  
+> **Variance Reduction vs. Practical Constraints]:**  
 > *[Discuss the $\mathcal{O}(\sqrt{\Delta t})$ scaling of hedging error and the real-world trade-off between variance reduction and transaction costs/slippage.]*
 
 ---
