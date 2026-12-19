@@ -89,17 +89,16 @@ The table below summarizes terminal hedging P&L metrics when hedging with a miss
 | **Merton (Stress)** | $\lambda=5, \mu_J=-0.05, \delta=0.10$ | `-4.615` | `4.77` | `-1.51` | `3.53` | `-14.02` | `-24.77` |
 
 > **[Your Analysis — Tail Risk & Unhedgeable Jump Exposure]:**  
-> 1. **Negative Drift in Mean P&L:** *[Explain why short-gamma exposure combined with negative jumps ($\mu_J < 0$) creates a systematic negative P&L bleed (`-4.615` in the stress regime).]*  
-> 2. **Skewness & Leptokurtic Tails:** *[Interpret the shift in skewness (`-0.37` to `-1.51`) and excess kurtosis (`1.89` to `3.53`).]*  
-> 3. **Extreme Loss Amplification:** *[Analyze the ~3.7x jump in 99% CVaR (`-6.62` to `-24.77`) and what this implies for capital allocation and stress testing.]*
+> 1. **Negative Drift in Mean P&L:** *Delta hedging only cancels first-order spot moves and cannot rebalance through a jump. Under the stress regime ($\lambda = 5, \mu_J = -0.05, \delta = 0.10$), downward gaps add unpriced jump variance on top of the hedge's assumed $\sigma = 20\%$, so the short-gamma book consistently pays out more curvature loss than its theta covers—driving Mean P&L from +0.039 down to -4.615.*  
+> 2. **Skewness & Leptokurtic Tails:** *Frequent negative jumps stretch the left tail and produce extreme outliers. Skewness deepens from -0.37 to -1.51 and excess kurtosis climbs from 1.89 to 3.53, meaning the P&L distribution becomes heavily left-skewed with much fatter tails than a normal/GBM assumption predicts.*  
+> 3. **Extreme Loss Amplification:** *99% CVaR jumps ~3.7× (from -6.62 to -24.77), outpacing the ~2.5× rise in standard deviation (1.90 to 4.77). This shows that variance- or normal-based risk limits understate tail exposure, so capital allocation and stress testing should rely on tail metrics (CVaR/ES) and explicit jump scenarios rather than simple volatility shocks.*
 
 ---
 
 ## 5. Key Takeaways & Risk Management Implications
-* **Takeaway 1 (Limitations of Local Hedging):** *[Summarize why delta-hedging alone is insufficient in jump-prone markets.]*
-* **Takeaway 2 (Static vs. Dynamic Hedging):** *[Discuss how adding OTM puts (gamma/crash protection) or pricing with an implied volatility markup mitigates jump risk.]*
-* **Takeaway 3 (Model Governance):** *[Add a concluding remark on VaR/CVaR underestimation under Gaussian assumptions.]*
-
+* **Takeaway 1 (Limitations of Local Hedging):** Dynamic delta-hedging is a *local* strategy that only neutralizes small, continuous price moves ($\Delta \Delta S$). In jump-prone markets, it cannot rebalance *through* discontinuous gaps, leaving short-gamma positions exposed to structural negative P&L drift and unhedgeable tail losses—even if the hedge is updated frequently.
+* **Takeaway 2 (Static vs. Dynamic Hedging):** Because dynamic replication breaks down during sudden gaps (and incurs high transaction costs as $\Delta t \to 0$), jump risk is typically managed with *static* or *semi-static* overlays—such as holding out-of-the-money (OTM) puts for direct crash/gamma protection—or by pricing in an implied volatility markup (volatility skew/risk premium) upfront to compensate for unpriced jump variance.
+* **Takeaway 3 (Model Governance):** Relying on Gaussian or GBM-based assumptions systematically underestimates extreme tail risk, as demonstrated by the surge in excess kurtosis (`1.89` to `3.53`), negative skewness (`-0.37` to `-1.51`), and 99% CVaR (`-6.62` to `-24.77`) under stress. Sound model governance therefore requires pairing VaR/CVaR metrics with explicit jump-diffusion stress scenarios and conservative model-risk capital buffers rather than simple volatility shocks.
 ---
 
 ## 6. Repository Structure & Usage
@@ -123,11 +122,3 @@ pip install numpy scipy pandas matplotlib jupyter
 # Launch notebook
 jupyter notebook
 ```
-
----
-
-## 7. Future Extensions
-- [ ] Incorporate proportional and fixed transaction costs (Leland / Whalley-Wilmott optimal hedging bands).
-- [ ] Evaluate implied volatility markup ($\sigma_{\text{hedge}} > \sigma_{\text{true}}$) as a buffer against jump risk.
-- [ ] Extend the hedge portfolio to include static OTM options for Vega/Gamma neutralization.
-- [ ] Benchmark against stochastic volatility dynamics (Heston model).
