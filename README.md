@@ -75,7 +75,7 @@
 * **Sub-Daily / Higher-Granularity Grid ($N=1,008$, rebalanced every 21 steps):** $\sigma_{\text{P\&L}} \approx 0.98$
 
 > **Variance Reduction vs. Practical Constraints]:**  
-> *[Discuss the $\mathcal{O}(\sqrt{\Delta t})$ scaling of hedging error and the real-world trade-off between variance reduction and transaction costs/slippage.]*
+> *Rebalancing more often cuts hedging error, but with shrinking returns-and eventually fees cost more than the risk we remove. Under standard diffusion assumptions, typical hedging error shrinks as $\sqrt{\Delta t}$ (for example, hedging 4× as often only cuts typical error by 2×), while trading costs grow as we trade more.*
 
 ---
 
