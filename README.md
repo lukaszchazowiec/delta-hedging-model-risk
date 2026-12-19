@@ -74,7 +74,7 @@
 * **Daily Rebalancing ($N=252$):** $\sigma_{\text{P\&L}} \approx 1.90$
 * **Sub-Daily / Higher-Granularity Grid ($N=1,008$, rebalanced every 21 steps):** $\sigma_{\text{P\&L}} \approx 0.98$
 
-> **Variance Reduction vs. Practical Constraints]:**  
+> **Variance Reduction vs. Practical Constraints:**  
 > *Rebalancing more often cuts hedging error, but with shrinking returns-and eventually fees cost more than the risk we remove. Under standard diffusion assumptions, typical hedging error shrinks as $\sqrt{\Delta t}$ (for example, hedging 4× as often only cuts typical error by 2×), while trading costs grow as we trade more.*
 
 ---
@@ -88,7 +88,7 @@ The table below summarizes terminal hedging P&L metrics when hedging with a miss
 | **Merton (Moderate)** | $\lambda=3, \mu_J=-0.02, \delta=0.05$ | `-0.773` | `2.31` | `-0.97` | `3.04` | `-4.89` | `-9.89` |
 | **Merton (Stress)** | $\lambda=5, \mu_J=-0.05, \delta=0.10$ | `-4.615` | `4.77` | `-1.51` | `3.53` | `-14.02` | `-24.77` |
 
-> **[Your Analysis — Tail Risk & Unhedgeable Jump Exposure]:**  
+> **Tail Risk & Unhedgeable Jump Exposure:**  
 > 1. **Negative Drift in Mean P&L:** *Delta hedging only cancels first-order spot moves and cannot rebalance through a jump. Under the stress regime ($\lambda = 5, \mu_J = -0.05, \delta = 0.10$), downward gaps add unpriced jump variance on top of the hedge's assumed $\sigma = 20\%$, so the short-gamma book consistently pays out more curvature loss than its theta covers—driving Mean P&L from +0.039 down to -4.615.*  
 > 2. **Skewness & Leptokurtic Tails:** *Frequent negative jumps stretch the left tail and produce extreme outliers. Skewness deepens from -0.37 to -1.51 and excess kurtosis climbs from 1.89 to 3.53, meaning the P&L distribution becomes heavily left-skewed with much fatter tails than a normal/GBM assumption predicts.*  
 > 3. **Extreme Loss Amplification:** *99% CVaR jumps ~3.7× (from -6.62 to -24.77), outpacing the ~2.5× rise in standard deviation (1.90 to 4.77). This shows that variance- or normal-based risk limits understate tail exposure, so capital allocation and stress testing should rely on tail metrics (CVaR/ES) and explicit jump scenarios rather than simple volatility shocks.*
