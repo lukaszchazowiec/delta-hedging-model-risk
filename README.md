@@ -41,7 +41,7 @@
 * **Target Instrument:** European Call Option ($S_0 = 100$, $K = 100$, $T = 1.0$, $r = 5\%$, $\sigma = 20\%$).
 * **Delta-Neutral Portfolio:** At each rebalancing timestamp $t_i$, the portfolio holds $\Delta_{t_i} = \Phi(d_1)$ shares of the underlying asset and finances the position via a risk-free money market account.
 
-> **[Interpretation / Methodology Note]:**  
+> **Short Note:**  
 > *BSM delta fails to neutralize higher-order Greeks-such as Gamma, Vanna, and Volga-as well as jump discontinuities, because delta hedging is strictly a first-order replication rule. It removes only linear exposure to infinitesimal spot moves ($\Delta \cdot \delta S$), leaving the hedged portfolio exposed to spot curvature, spot–volatility cross-sensitivities, volatility convexity, and non-local price gaps. Under discrete rebalancing, volatility misspecification, or jump regimes, replication errors can become biased and accumulate rather than averaging to zero.*
 
 ---
